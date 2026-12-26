@@ -1,0 +1,9 @@
+/bin/
+/.venv/
+/build/
+__pycache__/
+*.o
+*.exe
+*.pyc
+.DS_Store
+/CLAUDE.md
