@@ -24,3 +24,26 @@ bin/wing.exe: $(SRC)
 
 check: bin/wing
 	python3 verify.py bin/wing
+
+# Hunter is the 7M track. The original Wing targets above stay available.
+HUNTER_MAIN = src/hunter/main.cpp
+HUNTER_SRC = $(HUNTER_MAIN) $(wildcard src/hunter/*.hpp src/lab/*/*/*.hpp)
+
+.PHONY: hunter hunter-linux hunter-windows check-hunter
+hunter: bin/hunter
+bin/hunter: $(HUNTER_SRC)
+	mkdir -p bin
+	$(CXX) $(COMMON) $(ARCH) $(HUNTER_MAIN) -o $@
+
+hunter-linux: bin/hunter-linux-x64
+bin/hunter-linux-x64: $(HUNTER_SRC)
+	mkdir -p bin
+	$(CXX) $(COMMON) -march=x86-64-v3 -static -s $(HUNTER_MAIN) -o $@
+
+hunter-windows: bin/hunter.exe
+bin/hunter.exe: $(HUNTER_SRC)
+	mkdir -p bin
+	$(WINCXX) $(COMMON) -march=x86-64-v3 -static -s -Wl,--stack,67108864 -Wl,--no-insert-timestamp $(HUNTER_MAIN) -o $@
+
+check-hunter: bin/hunter
+	python3 verify_hunter.py bin/hunter
