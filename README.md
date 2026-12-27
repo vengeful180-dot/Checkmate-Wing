@@ -1,29 +1,34 @@
 # Checkmate Wing
 
-**Hunter** is the latest offline UCI chess engine in this repository. It uses 6,944,987 learned coefficients across its value model and move ordering. Both builds run on the CPU and include the weights.
+**Wing Wild Hunter** is the latest offline UCI chess engine in this repository. It adds a small transformer to Hunter and uses its predictions to order moves up to five half-moves into a line. All 7,146,845 learned coefficients are included. Play runs on the CPU.
 
-| Platform | Download Hunter v2.0.0 | Select in a chess GUI |
+| Platform | Download v3.0.0 | Select in a chess GUI |
 |---|---|---|
-| Windows x64 | [Hunter for Windows](https://github.com/vengeful180-dot/Checkmate-Wing/releases/download/v2.0.0/Hunter-Windows-x64.zip) | `bin/hunter.exe` |
-| Linux x64 | [Hunter for Linux](https://github.com/vengeful180-dot/Checkmate-Wing/releases/download/v2.0.0/Hunter-Linux-x64.tar.gz) | `bin/hunter-linux-x64` |
+| Windows x64 | [Wild Hunter for Windows](https://github.com/vengeful180-dot/Checkmate-Wing/releases/download/v3.0.0/Wild-Hunter-Windows-x64.zip) | `bin/wild-hunter.exe` |
+| Linux x64 | [Wild Hunter for Linux](https://github.com/vengeful180-dot/Checkmate-Wing/releases/download/v3.0.0/Wild-Hunter-Linux-x64.tar.gz) | `bin/wild-hunter-linux-x64` |
 
-Extract the **whole archive** and keep `bin` and `models` together. Add the executable in your UCI chess GUI. Both builds target x86-64-v3 CPUs with AVX2, BMI2 and FMA. No GPU, Python, opening book or external engine is required to play.
+Extract the **whole archive**. Keep the `bin` and `models` directories together and select the executable in a UCI chess GUI. Both packages include the same frozen weights, C++20 inference source and verification script. The portable builds require an x86-64-v3 CPU with AVX2, BMI2 and FMA. Playing requires no GPU, Python or external engine.
 
-[Hunter model and settings](HUNTER.md) · [Weights only](https://github.com/vengeful180-dot/Checkmate-Wing/raw/refs/tags/v2.0.0/models/runs/hunter/play.cmn) · [Checksums](https://github.com/vengeful180-dot/Checkmate-Wing/releases/download/v2.0.0/SHA256SUMS)
+[Model and setup guide](WILD-HUNTER.md) · [Weights only](https://raw.githubusercontent.com/vengeful180-dot/Checkmate-Wing/v3.0.0/models/runs/wild-hunter/play.cmn) · [Checksums](https://github.com/vengeful180-dot/Checkmate-Wing/releases/download/v3.0.0/SHA256SUMS)
 
-## Build Hunter
+## Build Wild Hunter
 
 From the repository root with GCC and GNU Make, run
 
 ```sh
-make hunter
-./bin/hunter
+make wild-hunter
+./bin/wild-hunter
 ```
 
-The UCI name is `Checkmate Wing Hunter`. To test the program, type `uci`, `model`, and `quit` on separate lines. The optional `make check-hunter` uses standard Python 3. See [the build instructions](HUNTER.md#setup-and-builds) for portable and Windows builds.
+Type `uci`, `model` and `quit` on separate lines. The portable UCI name is `Checkmate Wing Wild Hunter`. To verify the model and run a move-generation test, use `make check-wild-hunter` with Python 3 installed.
 
-## Original Wing v1.0.0
+## Earlier players
 
-The original four-expert player has 4,815,211 learned coefficients and stays within the 5M track. The original source, model and Make targets remain available. Run `make` and `make check` to build and verify it. Use each engine with its own supplied weights.
+Use the supplied weights for each version. The original build targets remain available.
 
-[Wing for Windows](https://github.com/vengeful180-dot/Checkmate-Wing/releases/download/v1.0.0/Wing-Windows-x64.zip) · [Wing for Linux](https://github.com/vengeful180-dot/Checkmate-Wing/releases/download/v1.0.0/Wing-Linux-x64.tar.gz) · [Wing model card](MODEL.md) · [Original documentation](https://github.com/vengeful180-dot/Checkmate-Wing/tree/v1.0.0)
+| Player | Coefficients | Build and test | Downloads |
+|---|---:|---|---|
+| [Hunter v2.0.0](HUNTER.md) | 6,944,987 | `make hunter check-hunter` | [Windows](https://github.com/vengeful180-dot/Checkmate-Wing/releases/download/v2.0.0/Hunter-Windows-x64.zip) · [Linux](https://github.com/vengeful180-dot/Checkmate-Wing/releases/download/v2.0.0/Hunter-Linux-x64.tar.gz) |
+| [Wing v1.0.0](MODEL.md) | 4,815,211 | `make check` | [Windows](https://github.com/vengeful180-dot/Checkmate-Wing/releases/download/v1.0.0/Wing-Windows-x64.zip) · [Linux](https://github.com/vengeful180-dot/Checkmate-Wing/releases/download/v1.0.0/Wing-Linux-x64.tar.gz) |
+
+Wing v1.0.0 is the four-expert player for the original 5M parameter limit. Hunter and Wild Hunter belong to the separate 7M and 8M experiments.

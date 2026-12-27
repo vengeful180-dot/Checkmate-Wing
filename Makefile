@@ -47,3 +47,26 @@ bin/hunter.exe: $(HUNTER_SRC)
 
 check-hunter: bin/hunter
 	python3 verify_hunter.py bin/hunter
+
+# Wing Wild Hunter, including the branch forecast and quiet ordering head.
+WILD_MAIN = src/wild-hunter/main.cpp
+WILD_SRC = $(WILD_MAIN) $(wildcard src/wild-hunter/*.hpp src/lab/*/*/*.hpp)
+
+.PHONY: wild-hunter wild-hunter-linux wild-hunter-windows check-wild-hunter
+wild-hunter: bin/wild-hunter
+bin/wild-hunter: $(WILD_SRC)
+	mkdir -p bin
+	$(CXX) $(COMMON) $(ARCH) $(WILD_MAIN) -o $@
+
+wild-hunter-linux: bin/wild-hunter-linux-x64
+bin/wild-hunter-linux-x64: $(WILD_SRC)
+	mkdir -p bin
+	$(CXX) $(COMMON) -march=x86-64-v3 -static -s $(WILD_MAIN) -o $@
+
+wild-hunter-windows: bin/wild-hunter.exe
+bin/wild-hunter.exe: $(WILD_SRC)
+	mkdir -p bin
+	$(WINCXX) $(COMMON) -march=x86-64-v3 -static -s -Wl,--stack,67108864 -Wl,--no-insert-timestamp $(WILD_MAIN) -o $@
+
+check-wild-hunter: bin/wild-hunter
+	python3 verify_wild_hunter.py bin/wild-hunter
