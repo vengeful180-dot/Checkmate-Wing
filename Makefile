@@ -70,3 +70,26 @@ bin/wild-hunter.exe: $(WILD_SRC)
 
 check-wild-hunter: bin/wild-hunter
 	python3 verify_wild_hunter.py bin/wild-hunter
+
+# Wing Veil. Explicit fused operations in the guide match the tested engine.
+VEIL_MAIN = src/veil/main.cpp
+VEIL_SRC = $(VEIL_MAIN) $(wildcard src/veil/*.hpp src/lab/*/*/*.hpp)
+
+.PHONY: veil veil-linux veil-windows check-veil
+veil: bin/veil
+bin/veil: $(VEIL_SRC)
+	mkdir -p bin
+	$(CXX) $(COMMON) -ffp-contract=off $(ARCH) $(VEIL_MAIN) -o $@
+
+veil-linux: bin/veil-linux-x64
+bin/veil-linux-x64: $(VEIL_SRC)
+	mkdir -p bin
+	$(CXX) $(COMMON) -ffp-contract=off -march=x86-64-v3 -static -s $(VEIL_MAIN) -o $@
+
+veil-windows: bin/veil.exe
+bin/veil.exe: $(VEIL_SRC)
+	mkdir -p bin
+	$(WINCXX) $(COMMON) -ffp-contract=off -march=x86-64-v3 -static -s -Wl,--stack,67108864 -Wl,--no-insert-timestamp $(VEIL_MAIN) -o $@
+
+check-veil: bin/veil
+	python3 verify_veil.py bin/veil
