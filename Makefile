@@ -93,3 +93,26 @@ bin/veil.exe: $(VEIL_SRC)
 
 check-veil: bin/veil
 	python3 verify_veil.py bin/veil
+
+# Cinder shares Veil’s search and network reader. Only the default weights and name differ.
+CINDER_MAIN = src/cinder/main.cpp
+CINDER_SRC = $(CINDER_MAIN) $(wildcard src/veil/*.hpp src/lab/*/*/*.hpp)
+
+.PHONY: cinder cinder-linux cinder-windows check-cinder
+cinder: bin/cinder
+bin/cinder: $(CINDER_SRC)
+	mkdir -p bin
+	$(CXX) $(COMMON) -ffp-contract=off $(ARCH) $(CINDER_MAIN) -o $@
+
+cinder-linux: bin/cinder-linux-x64
+bin/cinder-linux-x64: $(CINDER_SRC)
+	mkdir -p bin
+	$(CXX) $(COMMON) -ffp-contract=off -march=x86-64-v3 -static -s $(CINDER_MAIN) -o $@
+
+cinder-windows: bin/cinder.exe
+bin/cinder.exe: $(CINDER_SRC)
+	mkdir -p bin
+	$(WINCXX) $(COMMON) -ffp-contract=off -march=x86-64-v3 -static -s -Wl,--stack,67108864 -Wl,--no-insert-timestamp $(CINDER_MAIN) -o $@
+
+check-cinder: bin/cinder
+	python3 verify_cinder.py bin/cinder
