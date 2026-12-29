@@ -116,3 +116,26 @@ bin/cinder.exe: $(CINDER_SRC)
 
 check-cinder: bin/cinder
 	python3 verify_cinder.py bin/cinder
+
+# Wild Hunter 2.0 uses its own search and evaluator.
+WILD2_MAIN = src/wild-hunter-2/main.cpp
+WILD2_SRC = $(WILD2_MAIN) $(wildcard src/wild-hunter-2/*.hpp src/lab/*/*/*.hpp)
+
+.PHONY: wild-hunter-2 wild-hunter-2-linux wild-hunter-2-windows check-wild-hunter-2
+wild-hunter-2: bin/wild-hunter-2
+bin/wild-hunter-2: $(WILD2_SRC)
+	mkdir -p bin
+	$(CXX) $(COMMON) -ffp-contract=off $(ARCH) $(WILD2_MAIN) -o $@
+
+wild-hunter-2-linux: bin/wild-hunter-2-linux-x64
+bin/wild-hunter-2-linux-x64: $(WILD2_SRC)
+	mkdir -p bin
+	$(CXX) $(COMMON) -ffp-contract=off -march=x86-64-v3 -static -s $(WILD2_MAIN) -o $@
+
+wild-hunter-2-windows: bin/wild-hunter-2.exe
+bin/wild-hunter-2.exe: $(WILD2_SRC)
+	mkdir -p bin
+	$(WINCXX) $(COMMON) -ffp-contract=off -march=x86-64-v3 -static -s -Wl,--stack,67108864 -Wl,--no-insert-timestamp $(WILD2_MAIN) -o $@
+
+check-wild-hunter-2: bin/wild-hunter-2
+	python3 verify_wild_hunter_2.py bin/wild-hunter-2
